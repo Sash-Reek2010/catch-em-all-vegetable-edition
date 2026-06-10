@@ -14,7 +14,10 @@ const player = {
 
 const items = [];
 let score = 0;
+let maxScore = 0;
 let gameOver = false;
+let gameStarted = false;
+
 
 function drawPlayer() {
     ctx.fillStyle = '#0c1338';
@@ -25,6 +28,10 @@ function drawPlayer() {
     ctx.fill();
     ctx.arc(player.x + 25, player.y + 15, 3, 0, Math.PI*2);
     ctx.fill();
+    ctx.fillRect(player.x + 12, player.y + 25, 10, 2);
+    ctx.fillStyle = '#f5ac67';
+    ctx.fillRect(player.x - 5, player.y - 8, player.width + 10, 5);
+    ctx.fillRect(player.x + 5, player.y - 18, player.width - 10, 10);
 }
 
 function drawItems() {
@@ -59,6 +66,10 @@ function updateItems() {
         ) {
             items.splice(index, 1);
             score += item.points;
+            
+            if (score > maxScore) {
+                maxScore = score;
+            }
 
             if (score < 0) {
                 gameOver = true;
@@ -137,6 +148,36 @@ function createJunk2() {
 }
 function gameLoop() {
 
+    if (!gameStarted) {
+        ctx.fillStyle = '#906fc3'
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#000'
+        ctx.font = 'bold 30px Arial';
+        ctx.fillText('Catch Em All', 70, 100);
+        ctx.fillText('Vegetable Edition', 70, 135);
+
+        ctx.font = 'bold 18px Arial';
+
+        ctx.fillStyle = '#43e810'
+        ctx.fillText('Leafy Greens = +1', 130, 220);
+        ctx.fillStyle = '#df5318'
+        ctx.fillText('Carrots = +2', 130, 250);
+        ctx.fillStyle = '#037d12'
+        ctx.fillText('Broccoli = +4', 130, 280);
+        ctx.fillStyle = '#f8e408'
+        ctx.fillText('Gold = +10', 130, 310);
+        ctx.fillStyle = '#000000'
+        ctx.fillText('Junk = -5', 130, 340);
+
+        ctx.font = 'bold 20px Arial';
+        ctx.fillText('Press SPACE to Start', 80, 450);
+
+        requestAnimationFrame(gameLoop);
+        return;
+
+    }
+
     if (gameOver) {
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -146,7 +187,7 @@ function gameLoop() {
         ctx.fillText('GAME OVER', 70, 250);
 
         ctx.font = '30px Arial'
-        ctx.fillText('Final Score: ' + score, 110, 300)
+        ctx.fillText('Best Score: ' + maxScore, 110, 300)
 
         ctx.fillText('Press R to Restart', 85, 350);
 
@@ -180,11 +221,21 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-setInterval(createLeaf, 1300);
-setInterval(createCarrot, 3500);
-setInterval(createBroccoli, 6000);
-setInterval(createJunk, 1500);
-setInterval(createJunk2, 2500);
-setInterval(createGold, 10000);
+document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+        gameStarted = true;
+        startSpawning();
+    }
+});
+
+function startSpawning() {
+    setInterval(createLeaf, 1300);
+    setInterval(createCarrot, 3500);
+    setInterval(createBroccoli, 6000);
+    setInterval(createJunk, 1500);
+    setInterval(createJunk2, 2500);
+    setInterval(createGold, 10000);
+}
+
 
 gameLoop();
